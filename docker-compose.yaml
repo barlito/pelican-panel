@@ -56,12 +56,9 @@ services:
       - ${PELICAN_ROOT}/wings/data/:${PELICAN_ROOT}/wings/data/
       - ${PELICAN_ROOT}/wings/tmp/:${PELICAN_ROOT}/wings/tmp/
       - /etc/ssl/certs:/etc/ssl/certs:ro
-    ports:
-      # SFTP access to server files (raw TCP, published directly)
-      - target: 2022
-        published: ${WINGS_SFTP_PORT}
-        protocol: tcp
-        mode: host
+    # No published ports on purpose: the panel file manager goes through the
+    # wings HTTP API (8080, behind Traefik). The wings SFTP server (2022) keeps
+    # listening, but only inside the container network.
     networks:
       - traefik_traefik_proxy
     deploy:
