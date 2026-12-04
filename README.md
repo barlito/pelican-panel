@@ -18,7 +18,7 @@ Premier serveur hébergé : **ARK: Survival Ascended** (voir plus bas).
                         │   panel     │───────▶│   wings     │──────────────┐
                         │ (web UI,    │  API   │ (daemon)    │              ▼
                         │  SQLite)    │        │ :8080 API   │   ┌────────────────────┐
-                        └─────────────┘        │ :2022 SFTP  │   │ conteneurs de jeux │
+                        └─────────────┘        │ (SFTP int.) │   │ conteneurs de jeux │
                                                └─────────────┘   │ ASA :7777/udp ...  │
                                                                  └────────────────────┘
 ```
@@ -118,7 +118,13 @@ Les mods sont téléchargés/mis à jour automatiquement au démarrage du serveu
 ## Firewall
 
 `traefik-base` est en default-deny (INPUT + DOCKER-USER) : ouvrir les ports de jeu
-publiés par les conteneurs wings — pour ASA : `7777/udp` + `7778/udp` (+ `2022/tcp` pour le SFTP).
+publiés par les conteneurs wings — pour ASA : `7777/udp` + `7778/udp`.
+
+Le SFTP de wings (`2022/tcp`) n'est **pas** publié ni ouvert : le gestionnaire de fichiers du panel
+(parcourir, uploader, éditer) passe par l'API HTTP de wings (`wings.<domain>`, port 8080 derrière Traefik).
+Wings n'a pas d'option pour désactiver son serveur SFTP ; ne pas publier le port suffit, il n'écoute
+alors qu'à l'intérieur du réseau du conteneur. Pour réactiver l'accès SFTP, republier `2022` dans
+`docker-compose.yaml` et l'ouvrir dans le firewall de `traefik-base`.
 
 ## Backups
 
